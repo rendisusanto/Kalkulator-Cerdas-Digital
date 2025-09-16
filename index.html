@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Kalkulator — Cerdas Digital</title>
+  <style>
+    :root{
+      --bg:#0f1724;
+      --panel:#0b1220;
+      --accent:#5eead4;
+      --muted:#94a3b8;
+      --surface:#0b1226;
+      --btn:#111827;
+      --glass: rgba(255,255,255,0.03);
+      font-family: Inter, "Segoe UI", Roboto, Arial, sans-serif;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      background: radial-gradient(1200px 600px at 10% 10%, rgba(94,234,212,0.06), transparent 8%),
+                  radial-gradient(900px 500px at 90% 90%, rgba(99,102,241,0.04), transparent 10%),
+                  var(--bg);
+      color:#e6eef8;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      padding:24px;
+    }
+
+    .calculator{
+      width:360px;
+      max-width:96vw;
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border-radius:18px;
+      padding:18px;
+      box-shadow: 0 10px 30px rgba(2,6,23,0.6), inset 0 1px 0 rgba(255,255,255,0.02);
+      border: 1px solid rgba(255,255,255,0.03);
+    }
+
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      margin-bottom:8px;
+    }
+    .badge{
+      width:44px;height:44px;border-radius:10px;
+      background:linear-gradient(135deg,var(--accent),#7c3aed);
+      display:flex;align-items:center;justify-content:center;font-weight:700;color:#062;
+      box-shadow:0 6px 18px rgba(92,234,212,0.12);
+      font-size:18px;
+    }
+    .title{
+      font-size:16px;font-weight:600;color:#dffcf1;
+      letter-spacing:0.2px;
+    }
+    .subtitle{font-size:11px;color:var(--muted);margin-top:2px;}
+
+    .display {
+      margin-top:14px;
+      background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.02));
+      border-radius:12px;
+      padding:14px;
+      min-height:78px;
+      display:flex;
+      flex-direction:column;
+      justify-content:center;
+      align-items:flex-end;
+      gap:6px;
+      font-family: 'Roboto Mono', monospace;
+      color:#e8fdf6;
+      position:relative;
+      overflow:hidden;
+    }
+
+    .expr {
+      font-size:13px;color:var(--muted);opacity:0.95;
+      word-break:break-all; max-width:100%;
+    }
+    .result {
+      font-size:28px;font-weight:700;
+      letter-spacing:0.6px;
+      max-width:100%;
+      word-break:break-all;
+    }
+
+    .grid {
+      display:grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap:10px;
+      margin-top:14px;
+    }
+
+    button.key{
+      background:var(--glass);
+      border:1px solid rgba(255,255,255,0.03);
+      padding:14px;
+      border-radius:10px;
+      font-size:18px;
+      color:#e6eef8;
+      cursor:pointer;
+      transition:transform .08s ease, box-shadow .12s ease, background .12s;
+      user-select:none;
+    }
+    button.key:active{ transform: translateY(2px) scale(.997); }
+    button.func{ background: linear-gradient(180deg, rgba(255,255,255,0.015), rgba(255,255,255,0.01)); color:var(--muted); font-weight:600;}
+    button.op{ background: linear-gradient(180deg, rgba(124,58,237,0.12), rgba(99,102,241,0.08)); color:white; font-weight:700; box-shadow: 0 6px 18px rgba(99,102,241,0.08); }
+    button.equals{ grid-column: span 2; background: linear-gradient(180deg,#10b981,#059669); font-weight:800; font-size:18px; color:white; box-shadow: 0 8px 26px rgba(16,185,129,0.16); }
+
+    .hint{ margin-top:10px; font-size:12px; color:var(--muted); text-align:center; }
+
+    /* responsive smaller */
+    @media (max-width:420px){
+      .result{ font-size:22px; }
+      button.key{ padding:12px; font-size:16px; }
+    }
+
+    /* small flash when MIKIR KIDS appears */
+    .flash {
+      animation: pop .6s ease;
+    }
+    @keyframes pop{
+      0%{ transform: scale(.98); opacity:0 }
+      60%{ transform: scale(1.03); opacity:1 }
+      100%{ transform: scale(1); opacity:1 }
+    }
+  </style>
+</head>
+<body>
+  <main class="calculator" role="application" aria-label="Kalkulator Mikir Kids">
+    <div class="brand">
+      <div class="badge">MK</div>
+      <div>
+        <div class="title">Kalkulator Cerdas Digital</div>
+        <div class="subtitle">Lengkap • Keyboard friendly • Responsif</div>
+      </div>
+    </div>
+
+    <div class="display" id="display" aria-live="polite">
+      <div class="expr" id="expr"></div>
+      <div class="result" id="result">0</div>
+    </div>
+
+    <div class="grid" id="buttons">
+      <button class="key func" data-action="clear">C</button>
+      <button class="key func" data-action="plusminus">±</button>
+      <button class="key func" data-action="percent">%</button>
+      <button class="key op" data-value="/">÷</button>
+
+      <button class="key" data-value="7">7</button>
+      <button class="key" data-value="8">8</button>
+      <button class="key" data-value="9">9</button>
+      <button class="key op" data-value="*">×</button>
+
+      <button class="key" data-value="4">4</button>
+      <button class="key" data-value="5">5</button>
+      <button class="key" data-value="6">6</button>
+      <button class="key op" data-value="-">−</button>
+
+      <button class="key" data-value="1">1</button>
+      <button class="key" data-value="2">2</button>
+      <button class="key" data-value="3">3</button>
+      <button class="key op" data-value="+">+</button>
+
+      <button class="key" data-value="0" style="grid-column: span 2; text-align:left; padding-left:26px;">0</button>
+      <button class="key" data-value=".">.</button>
+      <button class="key equals" id="equals">=</button>
+
+      <button class="key func" data-action="back">⌫</button>
+      <button class="key func" data-value="(">(</button>
+      <button class="key func" data-value=")">)</button>
+      <button class="key func" data-action="sqrt">√</button>
+    </div>
+
+    <div class="hint">Tekan tombol atau gunakan keyboard (0-9 + - * / Enter untuk =, Backspace untuk hapus)</div>
+  </main>
+
+  <script>
+    (function(){
+      const exprEl = document.getElementById('expr');
+      const resultEl = document.getElementById('result');
+      const displayEl = document.getElementById('display');
+      const buttons = document.getElementById('buttons');
+
+      let expr = '';
+      let lastWasEval = false;
+      const MIKIR_TEXT = 'MIKIR KIDS';
+
+      function sanitizeForEval(s){
+        // kecilkan risiko: hanya ijinkan angka, ops, parentheses, dot, percent, whitespace
+        return s.replace(/[^0-9+\-*/().% ]+/g, '');
+      }
+
+      function updateView(){
+        exprEl.textContent = expr;
+        if(expr === '') resultEl.textContent = '0';
+        else if(!lastWasEval) resultEl.textContent = expr;
+      }
+
+      function clearAll(){
+        expr = '';
+        lastWasEval = false;
+        updateView();
+      }
+
+      function backspace(){
+        if(lastWasEval){
+          // jika terakhir evaluasi, hapus seluruh
+          clearAll();
+          return;
+        }
+        expr = expr.slice(0,-1);
+        updateView();
+      }
+
+      function append(val){
+        if(lastWasEval){
+          // mulai input baru
+          expr = '';
+          lastWasEval = false;
+        }
+        expr += val;
+        updateView();
+      }
+
+      function applyPlusMinus(){
+        // coba ubah tanda angka terakhir
+        if(lastWasEval) { clearAll(); return; }
+        // cari angka terakhir
+        const m = expr.match(/(-?\d+(\.\d+)?|\))$/);
+        if(!m) return;
+        const token = m[0];
+        const idx = expr.length - token.length;
+        if(token === ')') return; // skip complexity
+        let num = parseFloat(token);
+        if(Number.isNaN(num)) return;
+        num = -num;
+        expr = expr.slice(0, idx) + (num<0 ? '('+num+')' : num.toString());
+        updateView();
+      }
+
+      function applyPercent(){
+        if(lastWasEval) { clearAll(); return; }
+        // tambahkan % (akan ditangani di eval)
+        expr += '%';
+        updateView();
+      }
+
+      function applySqrt(){
+        if(lastWasEval) { clearAll(); }
+        // bungkus ekspresi saat ini dengan sqrt(...) jika ada, atau masukkan sqrt(
+        if(expr.trim() === '') expr = 'Math.sqrt(';
+        else expr = 'Math.sqrt(' + expr + ')';
+        updateView();
+      }
+
+      function computeAndShowMikir(){
+        // Sesuai permintaan: ketika tombol "=" ditekan, tampilkan teks MIKIR KIDS
+        exprEl.textContent = expr;
+        resultEl.textContent = MIKIR_TEXT;
+        displayEl.classList.add('flash');
+        setTimeout(()=> displayEl.classList.remove('flash'), 700);
+        lastWasEval = true;
+      }
+
+      // optional: a safe evaluate function (unused for answer but kept for potential extension)
+      function safeEval(s){
+        // handle percent tokens: replace '50%' -> (50/100)
+        let t = s.replace(/(\d+(\.\d+)?)%/g, '($1/100)');
+        t = sanitizeForEval(t);
+        // replace unicode × and ÷ if present (we used * and / already)
+        try {
+          // use Math functions mapping if needed
+          return Function('"use strict"; return (' + t + ')')();
+        } catch(e){
+          return null;
+        }
+      }
+
+      // button clicks
+      buttons.addEventListener('click', (ev)=>{
+        const btn = ev.target.closest('button');
+        if(!btn) return;
+        const val = btn.getAttribute('data-value');
+        const action = btn.getAttribute('data-action');
+
+        if(action === 'clear'){ clearAll(); return; }
+        if(action === 'back'){ backspace(); return; }
+        if(action === 'plusminus'){ applyPlusMinus(); return; }
+        if(action === 'percent'){ applyPercent(); return; }
+        if(action === 'sqrt'){ applySqrt(); return; }
+
+        if(btn.id === 'equals'){
+          computeAndShowMikir();
+          return;
+        }
+
+        if(val !== null){
+          append(val);
+        }
+      });
+
+      // keyboard support
+      window.addEventListener('keydown', (e)=>{
+        if(e.key === 'Enter' || e.key === '='){
+          e.preventDefault();
+          computeAndShowMikir();
+          return;
+        }
+        if(e.key === 'Backspace'){
+          e.preventDefault();
+          backspace();
+          return;
+        }
+        if(e.key === 'Escape'){
+          clearAll();
+          return;
+        }
+        // allowed keys: numbers, operators, parentheses, dot, percent
+        if(/^[0-9+\-*/().%]$/.test(e.key)){
+          e.preventDefault();
+          append(e.key);
+          return;
+        }
+        // shortcut: c for clear
+        if(e.key.toLowerCase() === 'c'){
+          clearAll();
+        }
+      });
+
+      // init
+      clearAll();
+
+      // expose for debugging (optional)
+      window._MK = { clearAll, append, exprEl, resultEl };
+    })();
+  </script>
+</body>
+</html>
